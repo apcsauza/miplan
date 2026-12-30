@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi Plan de Inversión</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eaf4fb;color:#1c2b3a;font-family:"Segoe UI",system-ui,sans-serif}
+.asesor{background:#fff;font-size:13px;text-align:center;padding:8px 16px;border-bottom:1px solid #d5e3ee}
+.asesor a{color:#0b2a4a;font-weight:600}
+header{background:#0b2a4a;color:#fff;text-align:center;padding:20px 16px}
+h1{margin:0;font-size:22px}
+main{max-width:940px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px rgba(11,42,74,.08)}
+label{font-weight:600}
+input,select{font:inherit;font-size:16px;border:1px solid #b9cddd;border-radius:8px;padding:8px;background:#fff;color:inherit}
+input:focus,select:focus{outline:2px solid #2f7ec0;border-color:transparent}
+.fila{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+#pct{width:90px;text-align:right;font-weight:700;font-size:20px}
+button{font:inherit;cursor:pointer;border:1px solid #0b2a4a;background:#fff;color:#0b2a4a;border-radius:8px;padding:8px 12px}
+button.activo{background:#0b2a4a;color:#fff}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{font-size:12px;text-transform:uppercase;color:#64788c;text-align:right;padding:6px 4px;border-bottom:2px solid #d5e3ee}
+th:first-child,td:first-child{text-align:left;width:16%}
+td{padding:6px 4px;border-bottom:1px solid #e8eff5;text-align:right;overflow-wrap:anywhere}
+td input{width:100%;text-align:right}
+.inv{font-weight:700;color:#0d6b45}
+tfoot td{font-weight:700;border-top:2px solid #0b2a4a;border-bottom:0}
+.estado{display:block;font-size:11px;font-weight:400;color:#64788c;min-height:15px;margin-top:2px}
+.estado.ok{color:#0d6b45}.estado.falta{color:#a15c00}
+.usd{display:block;font-size:11px;font-weight:400;color:#64788c}
+.usd.baja{color:#a15c00}
+table.sinmep .mep{display:none}
+.barra{height:12px;background:#e1ebf3;border-radius:6px;overflow:hidden;margin:10px 0 6px}
+.barra div{height:100%;background:#0d6b45}
+#resumen p{margin:0;font-size:14px}
+ main{padding:8px}.card{padding:10px}
+ table,tbody,tfoot{display:block}thead{display:none}
+ tr{display:grid;grid-template-columns:1fr 1fr;gap:8px;border:1px solid #d5e3ee;border-radius:10px;padding:10px;margin-bottom:8px}
+ td,td:first-child{display:block;width:auto;padding:0;border:0;text-align:left}
+ td:first-child{grid-column:1/-1;font-weight:700}
+ td[data-l]::before{content:attr(data-l);display:block;font-size:11px;font-weight:400;color:#64788c}
+ tfoot tr{border:2px solid #0b2a4a;margin:0}
+ tfoot td{border:0}
+@media(min-width:601px){tr{grid-template-columns:repeat(3,1fr)}}
+.mes{display:flex;justify-content:space-between;gap:8px;width:100%;border:0;background:none;padding:0;color:inherit;font-weight:700;text-align:left}
+.mes span{font-weight:400;font-size:13px;color:#64788c;text-align:right}
+tbody tr:not(.abierto) td:not(:first-child){display:none}
+summary{font-weight:600;cursor:pointer}
+#grafico svg{width:100%;height:auto;display:block}
+#grafico th,#grafico td{padding:5px 2px;font-size:13px;text-align:right;text-transform:none}
+#grafico th:first-child,#grafico td:first-child{text-align:left}
+#grafico table{width:100%;border-collapse:collapse}
+#grafico thead{display:table-header-group}#grafico tbody{display:table-row-group}
+#grafico tr{display:table-row;border:0;padding:0;margin:0}
+#grafico td,#grafico td:first-child{display:table-cell;border-bottom:1px solid #e8eff5;font-weight:400;padding:5px 2px}
+.solapas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.solapas button{font-weight:600}
+[hidden]{display:none!important}
+tfoot .mep{display:none!important}
+#totDif.ok{color:#0d6b45}#totDif.falta{color:#a15c00}
+.igual{width:100%;margin-top:6px;padding:6px 4px;font-size:13px}
+.todo{width:100%;margin-top:6px;padding:6px 4px;font-size:13px;border-color:#0d6b45;color:#0d6b45}
+input::placeholder{color:#a9b8c6;font-weight:400;opacity:1}
+[data-tema="oscuro"] input::placeholder{color:#566b80}
+.ayuda,.disclaimer{font-size:12px;color:#64788c}
+.disclaimer{text-align:center;padding:0 8px 20px}
+/* Modo oscuro */
+:root[data-tema="oscuro"]{color-scheme:dark}
+[data-tema="oscuro"] body{background:#0d141d;color:#e3ebf3}
+[data-tema="oscuro"] .asesor{background:#141e2a;border-color:#263547}
+[data-tema="oscuro"] .asesor a{color:#8cc4f0}
+[data-tema="oscuro"] header{background:#08111c}
+[data-tema="oscuro"] .card{background:#172230;box-shadow:none}
+[data-tema="oscuro"] input,[data-tema="oscuro"] select{background:#0f1824;border-color:#33475e}
+[data-tema="oscuro"] button{background:#172230;border-color:#5c89b4;color:#cfe4f7}
+[data-tema="oscuro"] button.activo{background:#8cc4f0;border-color:#8cc4f0;color:#08111c}
+[data-tema="oscuro"] button.mes{background:none;color:inherit}
+[data-tema="oscuro"] tr{border-color:#2b3b4f}
+[data-tema="oscuro"] tfoot tr{border-color:#8cc4f0}
+[data-tema="oscuro"] #grafico th,[data-tema="oscuro"] #grafico td{border-color:#2b3b4f}
+[data-tema="oscuro"] :is(th,.ayuda,.disclaimer,.usd,.estado,.mes span,td[data-l])::before,[data-tema="oscuro"] :is(th,.ayuda,.disclaimer,.usd,.estado,.mes span,svg text){color:#98abbf;fill:#98abbf}
+[data-tema="oscuro"] .barra{background:#2b3b4f}
+[data-tema="oscuro"] .barra div{background:#3fbf87}
+[data-tema="oscuro"] :is(.inv,.estado.ok,#totDif.ok){color:#4fd39a}
+[data-tema="oscuro"] :is(.usd.baja,.estado.falta,#totDif.falta){color:#f0ad4e}
+[data-tema="oscuro"] button.todo{border-color:#4fd39a;color:#4fd39a}
+[data-tema="oscuro"] svg [stroke="#0b2a4a"]{stroke:#8cc4f0}
+[data-tema="oscuro"] svg circle[fill="#0b2a4a"]{fill:#8cc4f0}
+[data-tema="oscuro"] svg line{stroke:#33475e}
+[data-tema="oscuro"] b[style*="0b2a4a"]{color:#8cc4f0!important}
+header{position:relative}
+#tema{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;background:transparent;color:#fff;border-color:rgba(255,255,255,.5);padding:0}
+[data-tema="oscuro"] #tema{background:transparent}
+</style>
+</head>
+<body>
+<div class="asesor">🔒 Asesor: Carlos Sauza (Mat. CNV N° 1823) | <a href="https://www.balanz.com/abrir-cuenta-2.aspx?reference=carlos.sauza.asesor@gmail.com" target="_blank" rel="noopener">Abrir cuenta en Balanz</a></div>
+<header><h1>Mi Plan de Inversión</h1><button type="button" id="tema"></button></header>
+<main>
+  <div class="solapas">
+    <button type="button" data-s="simple">Simple</button>
+    <button type="button" data-s="avanzado">Avanzado</button>
+  </div>
+  <section class="card" id="cfgResumen" hidden>
+    <div class="fila" style="justify-content:space-between;margin:0"><strong id="cfgTexto"></strong><button type="button" id="cambiar">Cambiar</button></div>
+  </section>
+  <div id="config">
+  <section class="card" id="cardMoneda">
+    <label>¿En qué moneda percibís tus ingresos?</label>
+    <div class="fila" style="margin-bottom:4px">
+      <button type="button" data-m="ars">Pesos</button>
+      <button type="button" data-m="usd">Dólares</button>
+      <button type="button" data-m="mix">Pesos y dólares</button>
+    </div>
+  </section>
+  <section class="card">
+    <div id="tipos">
+      <label>¿Cómo querés definir tu inversión mensual?</label>
+      <div class="fila" style="margin-bottom:14px">
+        <button type="button" data-t="pct">Un % de mis ingresos</button>
+        <button type="button" data-t="fijo">Un monto fijo en dólares</button>
+      </div>
+    </div>
+    <div id="bloqueFijo" hidden>
+      <label for="fijo">¿Cuántos dólares querés invertir por mes?</label>
+      <div class="fila"><strong>US$</strong><input id="fijo" inputmode="decimal" placeholder="Ej: 200" style="width:130px;text-align:right;font-weight:700;font-size:20px"></div>
+      <p class="ayuda">Si cobrás en pesos, cargá el dólar MEP de cada mes para saber cuántos pesos necesitás. Si cobrás en ambas monedas, la meta es una sola: se suman los dólares y los pesos invertidos al MEP del mes.</p>
+    </div>
+    <div id="bloquePct">
+    <label for="pct">¿Qué porcentaje de tus ingresos vas a invertir?</label>
+    <div class="fila">
+      <input id="pct" inputmode="decimal" placeholder="0"><strong>%</strong>
+    </div>
+    <p class="ayuda" style="margin:6px 0 10px">También podés ingresar el porcentaje que mejor se adapte a tus objetivos.</p>
+    <div id="botones" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px"></div>
+    </div>
+  </section>
+    <section class="card" id="cardFreq">
+      <label>¿Cada cuánto vas a invertir?</label>
+      <div class="fila">
+        <button type="button" data-f="1">Mensual</button>
+        <button type="button" data-f="2">Bimestral</button>
+        <button type="button" data-f="4">Cuatrimestral</button>
+        <button type="button" data-f="6">Semestral</button>
+      </div>
+      <p class="ayuda" id="ayudaFreq"></p>
+    </section>
+    <button type="button" id="listo" class="activo" style="display:block;width:100%;margin-bottom:14px">Listo</button>
+  </div>
+  <section class="card">
+    <label>Cumplimiento de tu plan</label>
+    <div id="resumen"></div>
+  </section>
+  <details class="card" id="evolucion">
+    <summary>📈 Evolución: Ingreso vs. Dólar</summary>
+    <div id="grafico"></div>
+  </details>
+  <section class="card">
+    <div class="fila" style="justify-content:space-between;margin:0 0 8px">
+      <label>Año <select id="anio"></select></label>
+      <button type="button" id="reset">Borrar año</button>
+    </div>
+    <div id="vistas" hidden>
+      <div class="fila" style="margin:0"><button type="button" data-v="ars">Cargar pesos</button><button type="button" data-v="usd">Cargar dólares</button></div>
+      <p class="ayuda">Cada moneda se calcula por separado, sin conversión.</p>
+    </div>
+    <table>
+      <thead><tr><th>Mes</th><th>Ingreso neto mensual ($)</th><th>Ingresos adicionales ($)</th><th class="mep">Dólar MEP ($)</th><th>A invertir</th><th>Invertido ($)</th></tr></thead>
+      <tbody id="meses"></tbody>
+      <tfoot><tr><td>Total</td><td id="totIng" data-l="Total ingresos"></td><td id="totExt" data-l="Total adicionales"></td><td class="mep"></td><td id="totInv" class="inv" data-l="Total a invertir"></td><td id="totReal" data-l="Total invertido"></td><td id="totDif" data-l="Diferencia"></td></tr></tfoot>
+    </table>
+    <p class="ayuda">El ingreso neto es lo que te queda en mano. En ingresos adicionales podés registrar aguinaldo, bonos, comisiones u otros ingresos extraordinarios; se suman automáticamente al cálculo del mes.<span id="ayudaMep"> Si cargás el dólar MEP del mes, verás a cuántos dólares equivale tu inversión.</span> Tus datos quedan guardados solo en este dispositivo.</p>
+  </section>
+  <div class="fila" style="justify-content:center;margin:0 0 14px">
+    <button type="button" id="guardarBtn" class="activo">Guardar</button>
+    <button type="button" id="exportar">Exportar</button>
+    <button type="button" id="importar">Importar</button>
+    <input type="file" id="archivo" accept=".json,application/json" hidden>
+  </div>
+  <p class="ayuda" id="aviso" role="status" style="text-align:center;min-height:16px"></p>
+  <p class="disclaimer">Herramienta orientativa de organización personal. No constituye una recomendación de inversión. Consultá con tu asesor según tu perfil y objetivos.</p>
+</main>
+<script>
+// Tema: usa el elegido por la persona; si no eligió, el del dispositivo
+(function(){
+  const boton=document.getElementById("tema");let tema;
+  try{tema=localStorage.getItem("planificadorTema")}catch(e){}
+  if(tema!=="oscuro"&&tema!=="claro") tema=matchMedia("(prefers-color-scheme: dark)").matches?"oscuro":"claro";
+  function aplicar(){document.documentElement.dataset.tema=tema;boton.textContent=tema==="oscuro"?"☀️":"🌙";boton.title=tema==="oscuro"?"Modo claro":"Modo oscuro";boton.setAttribute("aria-label",boton.title)}
+  boton.onclick=()=>{tema=tema==="oscuro"?"claro":"oscuro";try{localStorage.setItem("planificadorTema",tema)}catch(e){}aplicar()};
+  aplicar();
+})();
+const MESES=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const CLAVE="planificadorInversiones";
+const $=id=>document.getElementById(id);
+let datos={pct:15,anios:{},extras:{},invertido:{},mep:{},aniosUsd:{},extrasUsd:{},invertidoUsd:{},moneda:"ars",tipo:"pct",fijo:0,freq:1,modo:"simple"};
+let vista="ars";
+const SIMBOLO={ars:"$",usd:"US$"}, CAMPOS=["anios","extras","invertido"];
+const clave=(k,m)=>m==="usd"?k+"Usd":k;
+try{datos=Object.assign(datos,JSON.parse(localStorage.getItem(CLAVE))||{})}catch(e){}
+if(datos.pct==="") datos.pct=15;
+const guardar=()=>{try{localStorage.setItem(CLAVE,JSON.stringify(datos))}catch(e){}};
+const num=t=>parseFloat(String(t).replace(/\./g,"").replace(",","."))||0;
+const plata=(n,m=vista)=>SIMBOLO[m]+" "+n.toLocaleString("es-AR",{maximumFractionDigits:0});
+const formato=n=>n?n.toLocaleString("es-AR",{maximumFractionDigits:2}):"";
+
+for(let p=5;p<=50;p+=5) $("botones").insertAdjacentHTML("beforeend",`<button type="button" data-p="${p}">${p}%</button>`);
+
+const hoy=new Date().getFullYear();
+for(let a=hoy;a<=hoy+30;a++) $("anio").add(new Option(a,a));
+$("anio").value=Math.max(2027,hoy);
+
+$("meses").innerHTML=MESES.map((m,i)=>`<tr><td><button type="button" class="mes" aria-expanded="false">${m} <span id="linea${i}"></span></button></td><td data-l="Ingreso neto mensual ($)"><input class="ing" inputmode="decimal" aria-label="Ingreso de ${m}" placeholder="Ej: 1.500.000"><button type="button" class="igual" hidden>Igual al mes anterior</button></td><td data-l="Ingresos adicionales ($)"><input class="ext" inputmode="decimal" aria-label="Ingresos adicionales de ${m}" placeholder="Ej: 750.000"></td><td class="mep" data-l="Dólar MEP ($)"><input class="tc" inputmode="decimal" aria-label="Dólar MEP de ${m}" placeholder="Ej: 1.650"></td><td class="inv" data-l="A invertir"><span id="inv${i}"></span><span class="usd" id="usd${i}"></span></td><td data-l="Invertido ($)"><input class="rea" inputmode="decimal" aria-label="Invertido en ${m}" placeholder="Ej: 225.000"><button type="button" class="todo" hidden>Invertí el total</button><span class="estado" id="est${i}"></span></td></tr>`).join("");
+const ings=[...document.querySelectorAll(".ing")];
+const exts=[...document.querySelectorAll(".ext")];
+const filas=[...document.querySelectorAll("#meses tr")];
+function abrir(i,si=true){filas[i].classList.toggle("abierto",si);filas[i].querySelector(".mes").setAttribute("aria-expanded",si)}
+filas.forEach((f,i)=>f.querySelector(".mes").onclick=()=>abrir(i,!f.classList.contains("abierto")));
+function abrirActual(){
+  const actual=Number($("anio").value)===new Date().getFullYear()?new Date().getMonth():0;
+  filas.forEach((_,i)=>abrir(i,i===actual));
+}
+const reas=[...document.querySelectorAll(".rea")];
+const tcs=[...document.querySelectorAll(".tc")];
+const serie=(k,m=vista)=>{const c=clave(k,m),a=$("anio").value;return datos[c][a]||(datos[c][a]=Array(12).fill(0))};
+const delAnio=()=>serie("anios"), extraAnio=()=>serie("extras"), realAnio=()=>serie("invertido"), mepAnio=()=>serie("mep","ars");
+
+const simple=()=>datos.modo!=="avanzado";
+// La solapa Simple usa siempre pesos, porcentaje y aporte mensual, sin borrar lo elegido en Avanzado
+const moneda=()=>simple()?"ars":datos.moneda;
+const esFijo=()=>!simple()&&datos.tipo==="fijo";
+// Con pesos y dólares y monto fijo hay una sola meta en US$ para las dos monedas
+const esMixFijo=()=>esFijo()&&moneda()==="mix";
+const activo=i=>["ars","usd"].some(m=>CAMPOS.some(k=>serie(k,m)[i]>0))||serie("mep","ars")[i]>0;
+function cubierto(i){
+  const tc=serie("mep","ars")[i];
+  return Math.round(serie("invertido","usd")[i]+(tc>0?serie("invertido","ars")[i]/tc:0));
+}
+function avanceMix(){
+  const f=Math.round(Number(datos.fijo)||0);let plan=0,real=0,sinMep=false;
+  for(let i=0;i<12;i++){
+    if(!activo(i)) continue;
+    plan+=f;real+=cubierto(i);
+    if(serie("invertido","ars")[i]>0&&!serie("mep","ars")[i]) sinMep=true;
+  }
+  if(frec()>1) ({plan,real}=sumar("usd"));
+  let pc=plan?Math.round(real/plan*100):0;
+  if(real<plan) pc=Math.min(pc,99);
+  const texto=plan?`Entre pesos y dólares invertiste ${plata(real,"usd")} de ${plata(plan,"usd")} planificados: ${pc}% de cumplimiento.`:frec()>1?primerAporte():"Cargá tus ingresos y lo que invertiste para ver tu avance.";
+  const aviso=sinMep?" Falta el dólar MEP en algún mes: esos pesos todavía no suman.":"";
+  return `<div class="barra"><div style="width:${Math.min(pc,100)}%"></div></div><p>${texto}${aviso}</p>`;
+}
+// Monto a invertir del mes i; en plan fijo y pesos necesita el MEP del mes
+function meta(m,i){
+  if(esMixFijo()){
+    const f=Number(datos.fijo)||0;
+    return activo(i)?(m==="usd"?f:f*serie("mep","ars")[i]):0;
+  }
+  if(!esFijo()) return (serie("anios",m)[i]+serie("extras",m)[i])*(Number(datos.pct)||0)/100;
+  const f=Number(datos.fijo)||0;
+  if(m==="ars") return f*serie("mep","ars")[i];
+  return serie("anios",m)[i]+serie("extras",m)[i]+serie("invertido",m)[i]>0?f:0;
+}
+const FREQ={1:"mensual",2:"bimestral",4:"cuatrimestral",6:"semestral"};
+const frec=()=>!simple()&&FREQ[datos.freq]?Number(datos.freq):1;
+// Agrupa los meses en períodos de aporte; el último mes de cada período es el de invertir
+function periodos(m){
+  const mix=esMixFijo(), n=frec(), f=Number(datos.fijo)||0, tc=serie("mep","ars");
+  const hay=i=>mix?activo(i):CAMPOS.some(k=>serie(k,m)[i]>0)||(m==="ars"&&esFijo()&&tc[i]>0);
+  const mensual=i=>mix?(activo(i)?f:0):meta(m,i);
+  const hecho=i=>mix?cubierto(i):serie("invertido",m)[i];
+  const ultimo=MESES.reduce((u,_,i)=>hay(i)?i:u,-1), lista=[];
+  for(let ini=0;ini<12;ini+=n){
+    const fin=ini+n-1, meses=Array.from({length:n},(_,k)=>ini+k);
+    const real=meses.reduce((a,i)=>a+Math.round(hecho(i)),0);
+    let plan=meses.reduce((a,i)=>a+mensual(i),0), acum=[], suma=0;
+    meses.forEach((i,k)=>{
+      suma+=mensual(i);
+      acum[i]=!hay(i)?0:esFijo()?f*(k+1)*(m==="ars"&&!mix?tc[i]:1):suma;
+    });
+    const ref=tc[fin]||[...meses].reverse().map(i=>tc[i]).find(v=>v>0)||0;
+    // Monto en la moneda de la vista (con pesos y dólares la meta está en US$)
+    const enVista=v=>esMixFijo()&&vista==="ars"?v*ref:v;
+    if(esFijo()){
+      plan=f*n*(m==="ars"&&!mix?ref:1);
+    }
+    plan=Math.round(plan);
+    lista.push({ini,fin,meses,plan,real,acum,enVista,contar:plan>0&&(ultimo>=fin||real>0)});
+  }
+  return lista;
+}
+const sumar=(m)=>periodos(m).filter(x=>x.contar).reduce((a,x)=>({plan:a.plan+x.plan,real:a.real+x.real}),{plan:0,real:0});
+const primerAporte=()=>`Tu primer aporte es en ${MESES[frec()-1].toLowerCase()}. Cargá tus ingresos mes a mes.`;
+function avance(m){
+  const re=serie("invertido",m);
+  let plan=0,real=0;
+  if(frec()>1) ({plan,real}=sumar(m));
+  else re.forEach((v,i)=>{const t=Math.round(meta(m,i));if(t>0){plan+=t;real+=Math.round(v)}});
+  let pc=plan?Math.round(real/plan*100):0;
+  if(real<plan) pc=Math.min(pc,99);
+  const titulo=moneda()==="mix"?(m==="usd"?"Dólares: ":"Pesos: "):"";
+  const texto=plan?`${titulo}Invertiste ${plata(real,m)} de ${plata(plan,m)} planificados: ${pc}% de cumplimiento.`:frec()>1?titulo+primerAporte():`${titulo}Cargá ${esFijo()&&m==="ars"?"el dólar MEP":"tus ingresos"} y lo que invertiste para ver tu avance.`;
+  let dolares="";
+  if(m==="ars"&&!simple()){
+    const tc=serie("mep","ars");let total=0,n=0;
+    re.forEach((v,i)=>{if(v>0&&tc[i]>0){total+=v/tc[i];n++}});
+    if(n) dolares=` Equivale a ${plata(total,"usd")} según el MEP de cada mes cargado.`;
+  }
+  return `<div class="barra"><div style="width:${Math.min(pc,100)}%"></div></div><p>${texto}${dolares}</p>`;
+}
+function evolucion(){
+  const ing=serie("anios","ars"), tc=serie("mep","ars");
+  const d=MESES.map((m,i)=>({m,i,ing:ing[i],tc:tc[i]})).filter(x=>x.ing>0&&x.tc>0);
+  if(d.length<2){$("grafico").innerHTML='<p class="ayuda">Cargá el ingreso neto mensual en pesos y el dólar MEP de al menos dos meses.</p>';return}
+  const vi=d.map(x=>(x.ing/d[0].ing-1)*100), vd=d.map(x=>(x.tc/d[0].tc-1)*100);
+  const pct=n=>(n>0?"+":"")+n.toLocaleString("es-AR",{maximumFractionDigits:1})+"%";
+  const min=Math.min(0,...vi,...vd), max=Math.max(1,...vi,...vd);
+  const X=k=>40+k*260/(d.length-1), Y=v=>20+(max-v)*130/(max-min);
+  const linea=(v,color)=>`<polyline fill="none" stroke="${color}" stroke-width="2.5" points="${v.map((n,k)=>X(k)+","+Y(n)).join(" ")}"/>`+v.map((n,k)=>`<circle cx="${X(k)}" cy="${Y(n)}" r="3.5" fill="${color}"><title>${d[k].m}: ${pct(n)}</title></circle>`).join("");
+  const txt=(x,y,t,a="middle")=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="10" fill="#64788c">${t}</text>`;
+  const ult=d.length-1, real=((100+vi[ult])/(100+vd[ult])-1)*100;
+  const lectura=Math.abs(real)<0.05?"tu ingreso en dólares se mantuvo igual":`tu ingreso en dólares ${real>0?"subió":"bajó"} ${pct(Math.abs(real)).replace("+","")}`;
+  $("grafico").innerHTML=`<p class="ayuda"><b style="color:#0b2a4a">● Tu ingreso</b> &nbsp; <b style="color:#d97706">● Dólar MEP</b> &nbsp; (variación desde ${d[0].m.toLowerCase()})</p>
+  <svg viewBox="0 0 320 172" role="img" aria-label="Evolución del ingreso y del dólar MEP">
+   <line x1="40" x2="300" y1="${Y(0)}" y2="${Y(0)}" stroke="#b9cddd"/>
+   ${txt(34,Y(0)+3,"0%","end")}${txt(34,Y(max)+3,pct(Math.round(max)),"end")}${min<0?txt(34,Y(min)+3,pct(Math.round(min)),"end"):""}
+   ${linea(vd,"#d97706")}${linea(vi,"#0b2a4a")}
+   ${d.map((x,k)=>txt(X(k),168,x.m.slice(0,3))).join("")}
+  </svg>
+  <p style="font-size:14px">De ${d[0].m.toLowerCase()} a ${d[ult].m.toLowerCase()} tu ingreso varió <b>${pct(vi[ult])}</b> y el dólar <b>${pct(vd[ult])}</b>: ${lectura}.</p>
+  <table><thead><tr><th>Mes</th><th>Ingreso en US$</th><th>Inversión / Ingreso</th></tr></thead><tbody>${d.map(x=>{
+    const inv=meta("ars",x.i), total=x.ing+serie("extras","ars")[x.i];
+    return `<tr><td>${x.m}</td><td>${plata(x.ing/x.tc,"usd")}</td><td>${inv?Math.round(inv/total*100)+"%":"—"}</td></tr>`}).join("")}</tbody></table>`;
+}
+const todos=[...document.querySelectorAll(".todo")];
+// Monto a anotar en "Invertido" del mes i para completar lo que corresponde (0 = no hay nada pendiente)
+function pendiente(i){
+  const propio=serie("invertido")[i], tc=serie("mep","ars")[i];
+  let falta;
+  if(frec()>1){
+    const x=periodos(vista).find(p=>p.fin===i);
+    if(!x||!x.contar) return 0;
+    falta=x.plan-x.real;
+    if(esMixFijo()) falta=vista==="ars"?falta*tc:falta;
+    else falta=x.enVista(x.plan)-x.real;
+  }else if(esMixFijo()){
+    if(!activo(i)) return 0;
+    falta=(Math.round(Number(datos.fijo)||0)-cubierto(i))*(vista==="ars"?tc:1);
+  }else falta=Math.round(meta(vista,i))-Math.round(propio);
+  return falta>0?Math.round(propio+falta):0;
+}
+todos.forEach((b,i)=>b.onclick=()=>{
+  const v=pendiente(i);
+  if(!v) return;
+  serie("invertido")[i]=v;guardar();cargar();
+});
+const iguales=[...document.querySelectorAll(".igual")];
+// Ingreso del mes anterior (para enero, diciembre del año pasado)
+function ingresoAnterior(i){
+  if(i>0) return serie("anios")[i-1];
+  const previo=datos[clave("anios",vista)][Number($("anio").value)-1];
+  return previo?previo[11]:0;
+}
+iguales.forEach((b,i)=>b.onclick=()=>{serie("anios")[i]=ingresoAnterior(i);guardar();cargar()});
+function calcular(){
+  $("evolucion").hidden=simple()||vista!=="ars";
+  if(!$("evolucion").hidden) evolucion();
+  const p=Number(datos.pct)||0, ex=extraAnio(), re=realAnio();
+  let ti=0,te=0,tv=0;
+  delAnio().forEach((v,i)=>{
+    const inv=meta(vista,i);ti+=v;te+=ex[i];tv+=inv;
+    $("inv"+i).textContent=esFijo()&&!inv?"—":plata(inv);
+    const objetivo=Math.round(inv), hecho=Math.round(re[i]), est=$("est"+i);
+    let texto="", cls="estado";
+    if(objetivo>0){
+      if(!hecho) texto="Pendiente";
+      else if(hecho<objetivo){texto="Faltan "+plata(objetivo-hecho);cls+=" falta"}
+      else{texto=hecho>objetivo?"✅ "+plata(hecho-objetivo)+" extra":"✅ Cumplido";cls+=" ok"}
+    }
+    est.textContent=texto;est.className=cls;
+  });
+  const tc=mepAnio();let previo=null;
+  delAnio().forEach((v,i)=>{
+    const el=$("usd"+i), dolar=!simple()&&vista==="ars"&&tc[i]>0?Math.round(meta(vista,i)/tc[i]):0;
+    let texto="", cls="usd";
+    if(esFijo()){
+      const inv=meta(vista,i), ingreso=v+ex[i];
+      if(vista==="ars"&&!inv) texto="Cargá el dólar MEP";
+      else if(inv&&ingreso) texto=(vista==="ars"?plata(Number(datos.fijo)||0,"usd")+" · ":"")+Math.round(inv/ingreso*100)+"% de tu ingreso";
+    }
+    else if(dolar>0){
+      texto="≈ "+plata(dolar,"usd");
+      if(previo){
+        const d=dolar-previo.dolar;
+        if(d){texto+=` (${d>0?"▲":"▼"} ${plata(Math.abs(d),"usd")} vs. ${previo.mes})`;if(d<0)cls+=" baja"}
+      }
+      previo={dolar,mes:MESES[i].toLowerCase()};
+    }
+    el.textContent=texto;el.className=cls;
+  });
+  if(esMixFijo()){
+    const f=Math.round(Number(datos.fijo)||0);
+    for(let i=0;i<12;i++){
+      const sub=$("usd"+i), est=$("est"+i), hay=activo(i), c=cubierto(i);
+      sub.className="usd";est.className="estado";
+      sub.textContent=vista==="ars"&&!mepAnio()[i]?"Cargá el dólar MEP":hay?"Cubierto: "+plata(c,"usd")+" de "+plata(f,"usd"):"";
+      if(!hay||!f) est.textContent="";
+      else if(!c) est.textContent="Pendiente";
+      else if(c<f){est.textContent="Faltan "+plata(f-c,"usd");est.className+=" falta"}
+      else{est.textContent=c>f?"✅ "+plata(c-f,"usd")+" extra":"✅ Cumplido";est.className+=" ok"}
+    }
+  }
+  const n=frec();
+  let totalPeriodos=null;
+  filas.forEach((_,i)=>$("inv"+i).parentNode.dataset.l="A invertir");
+  if(n>1){
+    let total=0;
+    periodos(vista).forEach(x=>{
+      x.meses.forEach(i=>{
+        const cierre=i===x.fin, sub=$("usd"+i), est=$("est"+i), monto=$("inv"+i);
+        sub.className="usd";est.className="estado";est.textContent="";
+        if(!cierre){
+          const mensual=meta(vista,i);
+          monto.parentNode.dataset.l="A separar";
+          monto.textContent=mensual?plata(mensual):"—";
+          sub.textContent=x.acum[i]?"Acumulado: "+plata(x.acum[i],esMixFijo()?"usd":vista):"";
+          if(serie("invertido",vista)[i]>0) est.textContent="Aporte adelantado";
+          else if(x.acum[i]) est.textContent="Se acumula";
+          return;
+        }
+        const enMoneda=Math.round(x.enVista(x.plan));
+        monto.textContent=enMoneda?plata(enMoneda):"—";
+        sub.textContent="Aporte "+FREQ[n];
+        if(!x.contar) return;
+        if(esMixFijo()) sub.textContent+=" · cubierto: "+plata(x.real,"usd");
+        const dif=x.real-x.plan, m=esMixFijo()?"usd":vista;
+        if(!x.real) est.textContent="Pendiente";
+        else if(dif<0){est.textContent="Faltan "+plata(-dif,m);est.className+=" falta"}
+        else{est.textContent=dif>0?"✅ "+plata(dif,m)+" extra":"✅ Cumplido";est.className+=" ok"}
+      });
+      total+=Math.round(x.enVista(x.contar?x.plan:Math.max(0,...x.meses.map(i=>x.acum[i]||0))));
+    });
+    totalPeriodos=total;
+  }
+  filas.forEach((_,i)=>{
+    const est=$("est"+i), monto=$("inv"+i).textContent;
+    const hay=delAnio()[i]+extraAnio()[i]+realAnio()[i]>0||est.textContent!=="";
+    const aporte=n>1&&(i+1)%n===0;
+    $("linea"+i).textContent=(aporte?"Aporte · ":"")+(hay?monto+(est.textContent?" · "+est.textContent:""):"Sin datos");
+  });
+  todos.forEach((b,i)=>b.hidden=!pendiente(i));
+  iguales.forEach((b,i)=>b.hidden=delAnio()[i]>0||!ingresoAnterior(i));
+  $("totIng").textContent=plata(ti);
+  $("totExt").textContent=plata(te);
+  $("totInv").textContent=plata(totalPeriodos??tv);
+  $("totReal").textContent=plata(re.reduce((a,v)=>a+v,0));
+  // Diferencia: lo invertido contra lo que ya correspondía invertir
+  let debe=tv, puso=re.reduce((a,v)=>a+v,0), en=vista;
+  if(esMixFijo()){
+    en="usd";
+    if(frec()>1) ({plan:debe,real:puso}=sumar("usd"));
+    else{
+      const meses=MESES.map((_,i)=>i).filter(activo);
+      debe=meses.length*Math.round(Number(datos.fijo)||0);puso=meses.reduce((a,i)=>a+cubierto(i),0);
+    }
+  }else if(frec()>1) debe=periodos(vista).filter(x=>x.contar).reduce((a,x)=>a+Math.round(x.enVista(x.plan)),0);
+  const dif=Math.round(puso)-Math.round(debe), celda=$("totDif");
+  celda.textContent=!debe&&!puso?"—":dif<0?"Te falta "+plata(-dif,en):dif>0?"A favor "+plata(dif,en):"✅ Al día";
+  celda.className=dif<0?"falta":dif>0||debe?"ok":"";
+  $("resumen").innerHTML=esMixFijo()?avanceMix():(moneda()==="mix"?["ars","usd"]:[vista]).map(avance).join("");
+  document.querySelectorAll("[data-p]").forEach(b=>b.classList.toggle("activo",Number(b.dataset.p)===p));
+}
+function cargar(){
+  const enUsd=(datos.modo==="avanzado"&&(datos.moneda==="usd"||datos.moneda==="mix"&&vista==="usd"));
+  [[".ing","1.500.000","2.000"],[".ext","750.000","1.000"],[".rea","225.000","300"]].forEach(([c,ars,usd])=>
+    document.querySelectorAll(c).forEach(el=>el.placeholder="Ej: "+(enUsd?usd:ars)));
+  ["cardMoneda","cardFreq","tipos","ayudaMep"].forEach(id=>$(id).hidden=simple());
+  document.querySelectorAll("[data-s]").forEach(b=>b.classList.toggle("activo",(b.dataset.s==="simple")===simple()));
+  $("config").hidden=!!datos.listo;
+  $("cfgResumen").hidden=!datos.listo;
+  $("cfgTexto").textContent={ars:"Pesos",usd:"Dólares",mix:"Pesos y dólares"}[moneda()]+" · "+(esFijo()?"US$ "+(formato(Number(datos.fijo)||0)||"0")+" por mes":String(Number(datos.pct)||0).replace(".",",")+"% de tus ingresos")+(frec()>1?" · aporte "+FREQ[frec()]:"");
+  document.querySelectorAll("[data-f]").forEach(b=>b.classList.toggle("activo",Number(b.dataset.f)===frec()));
+  $("ayudaFreq").textContent=frec()===1?"":"Invertís en "+MESES.filter((_,i)=>(i+1)%frec()===0).map(m=>m.toLowerCase()).join(", ")+". Mientras juntás el dinero, consultá con tu asesor dónde mantenerlo para que no pierda valor.";
+  if(moneda()!=="mix") vista=moneda();
+  document.querySelector("table").classList.toggle("sinmep",simple()||vista!=="ars"&&!esMixFijo());
+  mepAnio().forEach((v,i)=>tcs[i].value=formato(v));
+  $("bloqueFijo").hidden=!esFijo();
+  $("bloquePct").hidden=esFijo();
+  $("fijo").value=formato(Number(datos.fijo)||0);
+  document.querySelectorAll("[data-t]").forEach(b=>b.classList.toggle("activo",b.dataset.t===datos.tipo));
+  $("vistas").hidden=moneda()!=="mix";
+  document.querySelectorAll("[data-m]").forEach(b=>b.classList.toggle("activo",b.dataset.m===moneda()));
+  document.querySelectorAll("[data-v]").forEach(b=>b.classList.toggle("activo",b.dataset.v===vista));
+  document.querySelectorAll("th:not(.mep),td[data-l]:not(.mep)").forEach(c=>{
+    const cambiar=t=>t.replace(/\((US)?\$\)/,"("+SIMBOLO[vista]+")");
+    if(c.tagName==="TH") c.textContent=cambiar(c.textContent); else c.dataset.l=cambiar(c.dataset.l);
+  });
+  delAnio().forEach((v,i)=>ings[i].value=formato(v));
+  extraAnio().forEach((v,i)=>exts[i].value=formato(v));
+  realAnio().forEach((v,i)=>reas[i].value=formato(v));
+  $("pct").value=datos.pct===""?"":String(datos.pct).replace(".",",");
+  calcular();
+}
+function ponerPct(v){datos.pct=v;guardar();calcular()}
+
+$("pct").addEventListener("input",e=>{
+  const t=e.target.value.replace(",",".").replace(/[^\d.]/g,"");
+  ponerPct(t===""?"":Math.min(100,parseFloat(t)||0));
+});
+$("pct").addEventListener("blur",cargar);
+document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{ponerPct(Number(b.dataset.p));cargar()});
+[[ings,delAnio],[exts,extraAnio],[reas,realAnio],[tcs,mepAnio]].forEach(([campos,valores])=>campos.forEach((el,i)=>{
+  el.addEventListener("input",()=>{valores()[i]=Math.max(0,num(el.value));guardar();calcular()});
+  el.addEventListener("blur",()=>el.value=formato(valores()[i]));
+  el.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();if(campos[i+1]){abrir(i+1);campos[i+1].focus()}}});
+}));
+$("anio").onchange=()=>{cargar();abrirActual()};
+document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{datos.freq=Number(b.dataset.f);guardar();cargar()});
+document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{datos.modo=b.dataset.s;guardar();cargar()});
+$("listo").onclick=()=>{datos.listo=true;guardar();cargar()};
+$("cambiar").onclick=()=>{datos.listo=false;guardar();cargar()};
+document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{datos.tipo=b.dataset.t;guardar();cargar()});
+$("fijo").addEventListener("input",e=>{datos.fijo=Math.max(0,num(e.target.value));guardar();calcular()});
+$("fijo").addEventListener("blur",cargar);
+document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{datos.moneda=b.dataset.m;guardar();cargar()});
+document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{vista=b.dataset.v;cargar()});
+$("reset").onclick=()=>{
+  if(!confirm("¿Borrar los datos de "+$("anio").value+"?"))return;
+  CAMPOS.forEach(k=>["ars","usd"].forEach(m=>delete datos[clave(k,m)][$("anio").value]));
+  delete datos.mep[$("anio").value];guardar();cargar();
+};
+$("guardarBtn").onclick=()=>{
+  let ok=true;
+  try{localStorage.setItem(CLAVE,JSON.stringify(datos))}catch(e){ok=false}
+  $("aviso").textContent=ok?"✅ Tu plan quedó guardado en este dispositivo.":"No se pudo guardar en este navegador. Usá Exportar para conservar tu plan.";
+  setTimeout(()=>$("aviso").textContent="",4000);
+};
+$("exportar").onclick=()=>{
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(datos,null,2)],{type:"application/json"}));
+  a.download="planificador-inversiones.json";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+$("importar").onclick=()=>$("archivo").click();
+$("archivo").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";
+  if(!f)return;
+  try{
+    const d=JSON.parse(await f.text());
+    if(!d||typeof d.anios!=="object"||!d.anios)throw 0;
+    const limpiar=o=>Object.fromEntries(Object.entries(o||{})
+      .filter(([a,v])=>/^\d{4}$/.test(a)&&Array.isArray(v))
+      .map(([a,v])=>[a,MESES.map((_,i)=>Math.max(0,Number(v[i])||0))]));
+    if(!confirm("Se reemplazarán los datos actuales por los del archivo. ¿Continuar?"))return;
+    datos={pct:d.pct===""?"":Math.min(100,Math.max(0,Number(d.pct)||0)),anios:limpiar(d.anios),extras:limpiar(d.extras),invertido:limpiar(d.invertido),mep:limpiar(d.mep),
+      aniosUsd:limpiar(d.aniosUsd),extrasUsd:limpiar(d.extrasUsd),invertidoUsd:limpiar(d.invertidoUsd),
+      moneda:["ars","usd","mix"].includes(d.moneda)?d.moneda:"ars",
+      tipo:d.tipo==="fijo"?"fijo":"pct",fijo:Math.max(0,Number(d.fijo)||0),listo:!!d.listo,freq:[1,2,4,6].includes(d.freq)?d.freq:1,modo:d.modo==="avanzado"?"avanzado":"simple"};
+    guardar();cargar();
+  }catch(err){alert("El archivo no es un plan válido.")}
+};
+cargar();
+abrirActual();
+</script>
+</body>
+</html>
